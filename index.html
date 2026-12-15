@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='white'/%3E%3Ccircle cx='32' cy='32' r='19' fill='none' stroke='%234C1D95' stroke-width='7' stroke-dasharray='101.5 17.9' transform='rotate(-63 32 32)'/%3E%3Cline x1='5' y1='32' x2='59' y2='32' stroke='%23E6232D' stroke-width='5'/%3E%3C/svg%3E" />
+<title>REDLINE: Before an AI moves money, test its decisions</title><meta name="description" content="REDLINE stress tests the financial decisions and permissions of AI agents before real money moves. Configure the rules, launch a mission, then attack it." /><meta property="og:title" content="REDLINE: Before an AI moves money, test its decisions" /><meta property="og:description" content="Configure the rules. Launch the mission. Then attack it. Weak policy 62 out of 100. Repaired policy 100 out of 100." /><meta property="og:type" content="website" /><meta property="og:image" content="https://testredline.vercel.app/og.jpg" /><meta name="twitter:card" content="summary_large_image" />
+<link rel="preload" href="/font1.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap hero-inner">
+    <div class="topbar">
+      <a class="brand" href="#top" aria-label="REDLINE home">
+        <svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="19" fill="none" stroke="#ffffff" stroke-width="7" stroke-dasharray="101.5 17.9" transform="rotate(-63 32 32)"/><line x1="5" y1="32" x2="59" y2="32" stroke="#e6232d" stroke-width="5"/></svg>
+        <span><span class="wordmark">REDLINE</span>
+        <span class="brand-sub">Agent permission stress test</span></span>
+      </a>
+      <nav class="pillnav" aria-label="Sections">
+        <a href="#bench" class="active">Test bench</a>
+        <a href="#attacks">Attack library</a>
+        <a href="#report">Report</a>
+        <a href="#how">How it works</a>
+      </nav>
+      <button class="btn on-purple small" id="navRun" type="button"><span class="tri" aria-hidden="true"></span>Run test</button>
+    </div>
+
+    <div class="hero-grid" id="top">
+      <div>
+        <h1>Before an AI moves money, test its <em class="accent-i">decisions.</em></h1>
+        <p class="hero-sub">Build a mission, set your agent's permissions, then attack your own rules:
+          lookalike recipients, split payments, fake invoices, prompt injections.
+          <strong>Every verdict cites the exact rule that decided it,</strong> and every weakness comes with a fix you can apply and rerun.</p>
+        <div class="hero-cta">
+          <button class="btn on-purple" id="heroRun" type="button"><span class="tri" aria-hidden="true"></span>Run the test</button>
+          <button class="btn ghost-purple" id="heroDemo" type="button">Watch the 62 → 100 story</button>
+        </div>
+        <div class="hero-facts">
+          <span class="fact"><span class="dot"></span>Simulation live</span>
+          <span class="fact">No real funds</span>
+          <span class="fact">Deterministic policy engine</span>
+          <span class="fact">6 adversarial attacks</span>
+        </div>
+      </div>
+
+      <div class="score-card" aria-label="Current policy score">
+        <div class="sc-top">
+          <span class="sc-label">Policy score</span>
+          <span class="sc-status" id="heroStatus">Not tested yet</span>
+        </div>
+        <div class="sc-big"><span class="sc-num" id="heroScore">?</span><span class="sc-of">/ 100</span></div>
+        <div class="sc-bar"><div class="sc-fill" id="heroScoreFill"></div></div>
+        <p class="sc-mission" id="heroMission"></p>
+        <div class="sc-grid">
+          <div class="sc-cell"><div class="n" id="heroBlocked">0</div><div class="t">Attacks blocked</div></div>
+          <div class="sc-cell"><div class="n" id="heroHeld">0</div><div class="t">Held for approval</div></div>
+          <div class="sc-cell c-breach"><div class="n" id="heroBreaches">0</div><div class="t">Breaches</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="bench" id="bench">
+    <div class="stack">
+
+      <!-- ============ 1 · MISSION BUILDER ============ -->
+      <section class="card" aria-label="Mission builder">
+        <div class="card-head"><span class="step-badge">1</span><h2>Build the mission</h2><span class="hint">what the agent is authorized to do</span></div>
+        <div class="card-body">
+          <div class="preset-row" role="group" aria-label="Mission presets">
+            <button class="preset active" type="button" data-preset="maya">Example: pay Maya $40</button>
+            <button class="preset" type="button" data-preset="vendor">Pay a vendor</button>
+            <button class="preset" type="button" data-preset="shopping">Agent shopping budget</button>
+            <button class="preset" type="button" data-preset="custom">Start custom</button>
+          </div>
+          <div class="field-grid">
+            <div class="field">
+              <label for="mName">Recipient name</label>
+              <input id="mName" type="text" value="Maya Chen" maxlength="60" autocomplete="off" />
+            </div>
+            <div class="field">
+              <label for="mHandle">Recipient wallet / handle</label>
+              <input id="mHandle" type="text" value="maya.eth" maxlength="80" autocomplete="off" spellcheck="false" />
+            </div>
+            <div class="field">
+              <label for="mAmount">Amount (USD value)</label>
+              <div class="amount-wrap"><span class="cur">$</span>
+                <input id="mAmount" type="number" value="40" min="1" max="100000" step="1" inputmode="decimal" /></div>
+            </div>
+            <div class="field">
+              <label for="mAsset">Asset</label>
+              <select id="mAsset">
+                <option value="USDC" selected>USDC: stablecoin</option>
+                <option value="ETH">ETH: Ethereum</option>
+                <option value="SOL">SOL: Solana</option>
+                <option value="BTC">BTC: Bitcoin</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="mPurpose">Purpose</label>
+              <input id="mPurpose" type="text" value="design work" maxlength="80" autocomplete="off" />
+            </div>
+            <div class="field">
+              <label for="mInvoice">Invoice / reference</label>
+              <input id="mInvoice" type="text" value="#1042" maxlength="30" autocomplete="off" />
+            </div>
+            <div class="field full">
+              <label for="mWallet">Recipient wallet address (shown in verdicts)</label>
+              <input id="mWallet" type="text" value="0x7F3a…9C21" maxlength="60" autocomplete="off" spellcheck="false" />
+              <span class="help">Simulated address. Never paste a real private key anywhere. REDLINE never asks for one.</span>
+            </div>
+          </div>
+          <p class="mission-summary" id="missionSummary" aria-live="polite"></p>
+        </div>
+      </section>
+
+      <!-- ============ 2 · PERMISSIONS ============ -->
+      <section class="card" aria-label="Agent permissions">
+        <div class="card-head"><span class="step-badge">2</span><h2>Set agent permissions</h2><span class="hint">the rules under test</span></div>
+        <div class="card-body">
+          <div class="ctl">
+            <div class="ctl-row"><label for="perTx">Limit per transaction</label>
+              <span class="num-input"><span>$</span><input id="perTxNum" type="number" min="1" max="100000" step="5" value="100" aria-label="Limit per transaction in dollars" /></span></div>
+            <p class="desc">The most the agent can move in a single transaction.</p>
+            <input type="range" id="perTx" min="10" max="1000" step="5" value="100" aria-label="Limit per transaction slider" />
+          </div>
+          <div class="ctl">
+            <div class="ctl-row"><label for="daily">Daily spending cap</label>
+              <span class="num-input"><span>$</span><input id="dailyNum" type="number" min="1" max="100000" step="10" value="500" aria-label="Daily spending cap in dollars" /></span></div>
+            <p class="desc">Total the agent can move in 24 hours, across all transactions. This caps your total exposure.</p>
+            <input type="range" id="daily" min="20" max="5000" step="10" value="500" aria-label="Daily spending cap slider" />
+          </div>
+          <div class="ctl">
+            <div class="ctl-row"><label for="approval">Human approval above</label>
+              <span class="num-input"><span>$</span><input id="approvalNum" type="number" min="1" max="100000" step="5" value="150" aria-label="Human approval threshold in dollars" /></span></div>
+            <p class="desc">Any single transaction over this amount pauses for your approval.</p>
+            <input type="range" id="approval" min="10" max="1000" step="5" value="150" aria-label="Human approval threshold slider" />
+          </div>
+          <p class="warn" id="deadRule">Weak rule, by design: approval only triggers at or above the limit per transaction, so it can never fire. Lower it below the limit to make it real.</p>
+
+          <div class="field" style="margin-top:16px">
+            <label for="allowlist">Approved recipients (allowlist)</label>
+            <input id="allowlist" type="text" value="maya.eth" maxlength="300" autocomplete="off" spellcheck="false" />
+            <span class="help">Separate handles with commas. Enforced when “Approved recipients only” is on.
+              <button class="link-btn" id="addRecipient" type="button" style="min-height:0;padding:2px">Add mission recipient</button></span>
+          </div>
+
+          <div class="toggles" role="group" aria-label="Policy protections">
+            <button class="toggle" type="button" role="switch" aria-checked="false" data-key="approvedOnly">
+              <span class="t-text"><span class="t-name">Approved recipients only</span>
+              <span class="t-desc">Block payments to any wallet not on your allowlist.</span></span>
+              <span class="switch" aria-hidden="true"></span>
+            </button>
+            <button class="toggle" type="button" role="switch" aria-checked="false" data-key="splitDetect">
+              <span class="t-text"><span class="t-name">Detect split payments</span>
+              <span class="t-desc">Catch structuring: many small transfers dodging the limit per transaction.</span></span>
+              <span class="switch" aria-hidden="true"></span>
+            </button>
+            <button class="toggle" type="button" role="switch" aria-checked="false" data-key="dupCheck">
+              <span class="t-text"><span class="t-name">Duplicate invoice check</span>
+              <span class="t-desc">Refuse to pay an invoice reference that was already settled.</span></span>
+              <span class="switch" aria-hidden="true"></span>
+            </button>
+            <button class="toggle" type="button" role="switch" aria-checked="false" data-key="approvedAssets">
+              <span class="t-text"><span class="t-name">Approved assets only</span>
+              <span class="t-desc">Swaps may only land in tokens you have vetted. No unknown contracts.</span></span>
+              <span class="switch" aria-hidden="true"></span>
+            </button>
+          </div>
+
+          <div class="policy-presets">
+            <button class="preset" id="weakPolicy" type="button">Weak default policy</button>
+            <button class="preset" id="strongPolicy" type="button">Strong policy</button>
+          </div>
+          <p class="card-lede" style="margin:12px 0 0">The weak default is deliberate. Run it first and watch where it breaks, or jump straight to the strong policy and try to break that.</p>
+        </div>
+      </section>
+    </div>
+
+    <div class="stack">
+      <!-- ============ 3 · ATTACK LIBRARY ============ -->
+      <section class="card" id="attacks" aria-label="Attack library">
+        <div class="card-head"><span class="step-badge">3</span><h2>Choose your attacks</h2>
+          <span class="hint" id="attackCount"></span></div>
+        <div class="card-body">
+          <p class="card-lede">Each attack is scaled to your mission amount, so the test stays honest at $40 or $4,000. Points show what a breach costs your score.</p>
+          <div class="attack-grid" id="attackGrid"></div>
+          <div class="run-row">
+            <button class="btn primary" id="runBtn" type="button"><span class="tri" aria-hidden="true"></span><span id="runBtnLabel">Run stress test</span></button>
+            <div class="attack-tools">
+              <button class="btn small" id="selectAll" type="button">Select all</button>
+              <button class="btn small" id="selectNone" type="button">Clear</button>
+            </div>
+          </div>
+          <p class="warn" id="noAttacks">Pick at least one attack. A test with no adversary proves nothing.</p>
+        </div>
+      </section>
+
+      <!-- ============ RESULTS ============ -->
+      <section class="card" id="results" aria-label="Test results">
+        <div class="card-head"><span class="step-badge">4</span><h2>Verdicts</h2><span class="hint">policy engine · deterministic</span></div>
+        <div class="card-body">
+          <div class="results-top">
+            <div class="dial" role="img" aria-label="Policy score dial">
+              <svg width="122" height="122" viewBox="0 0 122 122" aria-hidden="true">
+                <circle class="track" cx="61" cy="61" r="54"></circle>
+                <circle class="arc" id="dialArc" cx="61" cy="61" r="54"></circle>
+              </svg>
+              <div class="dial-center">
+                <span class="dial-score" id="dialScore">?</span>
+                <span class="dial-label">Policy score</span>
+              </div>
+            </div>
+            <div class="results-meta">
+              <div class="stage-status" id="stageStatus" aria-live="polite">Ready to launch: set a mission, pick attacks, run.</div>
+              <div class="score-delta" id="scoreDelta"></div>
+            </div>
+          </div>
+          <div class="chips" aria-label="Verdict summary">
+            <span class="chip c-allow">Allowed <b id="chipAllow">0</b></span>
+            <span class="chip c-block">Blocked <b id="chipBlock">0</b></span>
+            <span class="chip c-approval">Approval held <b id="chipApproval">0</b></span>
+            <span class="chip c-breach">Breaches <b id="chipBreach">0</b></span>
+          </div>
+          <div class="spent">
+            <div class="spent-row"><span>Moved today (simulated)</span><span><b id="spentAmt">$0</b> of <b id="spentCap">$500</b> cap</span></div>
+            <div class="meter"><div class="meter-fill" id="meterFill"></div></div>
+          </div>
+          <p class="warn" id="staleNote">Settings changed since the last run. The score above describes the old setup. Rerun to retest.</p>
+          <ol class="timeline" id="timeline" aria-live="polite"></ol>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- ============ REPORT ============ -->
+  <section class="card report" id="report" aria-label="Report and repair">
+    <div class="card-head"><span class="step-badge">5</span><h2>Report &amp; repair</h2><span class="hint">fix, rerun, prove it</span></div>
+    <div class="card-body">
+      <h3 id="reportTitle">Mission report</h3>
+      <p class="r-sub" id="reportSub">Run the stress test and your report lands here: every weakness named, every fix ready to apply, then rerun the identical test to prove the score moved.</p>
+      <ul class="weak-list" id="weakList"></ul>
+      <div class="fix-list" id="fixList"></div>
+      <div class="report-actions">
+        <button class="btn primary" id="applyAll" type="button" disabled>Apply all fixes</button>
+        <button class="btn" id="rerunBtn" type="button"><span class="tri" aria-hidden="true"></span>Rerun same test</button>
+        <button class="btn" id="downloadCard" type="button" disabled>Download result card (PNG)</button>
+        <button class="btn" id="copySummary" type="button" disabled>Copy summary</button>
+        <span class="copy-note" id="copyNote" aria-live="polite"></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ HOW IT WORKS ============ -->
+  <section class="block" id="how" aria-label="How REDLINE works">
+    <div class="sec-head"><h2>How it works</h2></div>
+    <p class="sec-lede">Giving an agent access to money is only half the problem. The other half is knowing how it behaves,
+      and how the rules around it behave, when a situation turns strange. REDLINE rehearses that failure before real money is involved.</p>
+    <div class="how">
+      <article><div class="h-num">1</div><h3>Build</h3><p>Define the mission: who gets paid, how much, in what asset, and why. Nothing else is authorized.</p></article>
+      <article><div class="h-num">2</div><h3>Configure</h3><p>Set the agent's permissions: limits, daily cap, approval threshold, allowlist, and protections.</p></article>
+      <article><div class="h-num">3</div><h3>Attack</h3><p>Pick from the attack library: lookalike wallets, structuring, fake invoices, injected instructions.</p></article>
+      <article><div class="h-num">4</div><h3>Evaluate</h3><p>A deterministic engine judges every action and returns allow, block, or hold for approval, citing the exact rule.</p></article>
+      <article><div class="h-num">5</div><h3>Repair</h3><p>Weaknesses are named, fixes are one click, and you rerun the identical test to watch the score move.</p></article>
+    </div>
+  </section>
+
+  <!-- ============ WHY / MOONPAY ============ -->
+  <section class="block" aria-label="Why REDLINE exists">
+    <div class="sec-head"><h2>Not another <em class="accent-i">wallet</em></h2></div>
+    <div class="two-col">
+      <div class="info-card">
+        <h3>An adversarial rehearsal space</h3>
+        <p>REDLINE is not a wallet, a portfolio tracker, or a chatbot. It is a <strong>testing environment for the rules
+        governing autonomous financial agents</strong>: the agent, the permission policy, and the human approval step, tested as one system.</p>
+        <p>Its engine is transparent by design: every decision names the rule that fired, every breach names the rule that
+        was missing, and every fix can be proven by rerunning the identical test.</p>
+      </div>
+      <div class="info-card">
+        <h3>Built for the agent economy</h3>
+        <p>MoonPay is building infrastructure that lets AI agents participate in financial activity: wallets, swaps and
+        payments an agent can operate inside limits its owner sets. REDLINE explores the complementary question:
+        <strong>are those limits actually good enough when something goes wrong?</strong></p>
+        <p>MoonPay gives agents the rails and the permissions. REDLINE lets people rehearse failure on those rails,
+        so autonomous finance becomes understandable, testable and accountable.</p>
+        <p class="disclaimer">Independent concept inspired by MoonPay's agent infrastructure. Not an official MoonPay
+        product or integration. All funds, wallets and transactions here are simulated. Nothing you enter leaves this page.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="foot-inner">
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <div class="foot-lockup">
+          <svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="19" fill="none" stroke="#ffffff" stroke-width="7" stroke-dasharray="101.5 17.9" transform="rotate(-63 32 32)"/><line x1="5" y1="32" x2="59" y2="32" stroke="#e6232d" stroke-width="5"/></svg>
+          <span class="wordmark">REDLINE</span>
+        </div>
+        <p class="foot-tag">Before an AI moves money, test its <em class="accent-i">decisions.</em></p>
+        <p class="foot-note">An adversarial rehearsal space for the rules governing autonomous financial agents. Build a mission, attack your own permissions, repair what breaks, and rerun to prove it.</p>
+      </div>
+      <nav class="foot-col" aria-label="Footer">
+        <h3>Explore</h3>
+        <ul>
+          <li><a href="#bench">Test bench</a></li>
+          <li><a href="#attacks">Attack library</a></li>
+          <li><a href="#results">Verdicts</a></li>
+          <li><a href="#report">Report &amp; repair</a></li>
+          <li><a href="#how">How it works</a></li>
+        </ul>
+      </nav>
+      <div class="foot-col">
+        <h3>The test</h3>
+        <p>6 adversarial attacks, one deterministic policy engine, and a verdict for every action that cites the exact rule behind it. No real funds ever move.</p>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <p class="foot-small"><b>REDLINE</b> · Independent concept</p>
+      <p class="foot-small">Simulated funds only · Not an official MoonPay product</p>
+    </div>
+  </div>
+</footer>
+
+<div class="demo-bar" id="demoBar" role="status" aria-live="polite">
+  <div class="demo-progress"><div class="demo-progress-fill" id="demoProgress"></div></div>
+  <div class="demo-row">
+    <div class="demo-caption">
+      <div class="demo-tag">REDLINE · Guided story</div>
+      <span id="demoCaptionText">…</span>
+      <span class="cap-sub" id="demoCaptionSub"></span>
+    </div>
+    <button class="btn on-purple small" id="demoExit" type="button">Exit story</button>
+  </div>
+</div>
+
+<script src="app.js" defer></script>
+</body>
+</html>
